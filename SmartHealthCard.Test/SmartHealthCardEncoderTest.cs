@@ -7,13 +7,38 @@ using SmartHealthCard.Token.Model.Shc;
 using SmartHealthCard.Token.Providers;
 using System;
 using System.Collections.Generic;
+using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using SmartHealthCard.Token.Algorithms;
+using SmartHealthCard.Token.Serializers.Json;
 using Xunit;
 
 namespace SmartHealthCard.Test
 {
   public class SmartHealthCardEncoderTest
   {
+    [Fact]
+    public void Es256Algorithm_CreatesKidAndVerifiesSignatureFromPublicCoordinates()
+    {
+      using ECDsa SigningKey = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+      CertificateRequest Request = new("CN=smart-health-card-test", SigningKey, HashAlgorithmName.SHA256);
+      using X509Certificate2 Certificate = Request.CreateSelfSigned(
+        DateTimeOffset.UtcNow.AddMinutes(-1),
+        DateTimeOffset.UtcNow.AddMinutes(5));
+      ES256Algorithm Algorithm = new(Certificate, new JsonSerializer());
+
+      var Kid = Algorithm.GetKid();
+      Assert.True(Kid.Success, Kid.ErrorMessage);
+
+      byte[] BytesToSign = { 1, 2, 3 };
+      var Signature = Algorithm.Sign(BytesToSign);
+      Assert.True(Signature.Success, Signature.ErrorMessage);
+
+      var Verification = Algorithm.Verify(BytesToSign, Signature.Value);
+      Assert.True(Verification.Success, Verification.ErrorMessage);
+      Assert.True(Verification.Value);
+    }
+
     [Fact]
     public async System.Threading.Tasks.Task Create_Token_Decode_Token()
     {

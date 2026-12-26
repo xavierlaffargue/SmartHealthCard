@@ -76,7 +76,7 @@ namespace SmartHealthCard.Token.Algorithms
       if (this.PublicKey is null)
         return Result<string>.Fail("Unable to obtain Point Coordinate X from public key as no public key has been provided.");
 
-      ECParameters ECParameters = this.PublicKey.ExportExplicitParameters(false);
+      ECParameters ECParameters = this.PublicKey.ExportParameters(false);
       if (ECParameters.Q.X is null)
         throw new NullReferenceException(nameof(ECParameters.Q.X));
 
@@ -87,7 +87,7 @@ namespace SmartHealthCard.Token.Algorithms
       if (this.PublicKey is null)
         return Result<string>.Fail("Unable to obtain Point Coordinate Y from public key as no public key has been provided.");
 
-      ECParameters ECParameters = this.PublicKey.ExportExplicitParameters(false);
+      ECParameters ECParameters = this.PublicKey.ExportParameters(false);
       if (ECParameters.Q.Y is null)
         throw new NullReferenceException(nameof(ECParameters.Q.Y));
 
